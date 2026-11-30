@@ -479,6 +479,19 @@
                   "path": "enabled",
                   "isPathRelative": true
                 }
+              },
+              "bookmarks": {
+                "title": "bookmarks",
+                "type": "array",
+                "default": [],
+                "x-onyxia": {
+                  "overwriteDefaultWith": "{{bookmarks}}"
+                },
+                "hidden": {
+                  "value": false,
+                  "path": "enabled",
+                  "isPathRelative": true
+                }
               }
             }
           }

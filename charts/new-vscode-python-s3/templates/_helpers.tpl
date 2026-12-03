@@ -10,9 +10,13 @@ metadata:
 data:
   config: |
     {{- range $name, $profile := .Values.s3.profiles }}
+    {{- if eq $profile.profileName "default" }}
+    [default]
+    {{- else }}
     [profile {{ $profile.profileName }}]
+    {{- end }}
     {{- if  $profile.defaultRegion }}
-    region = {{ $profile.dafaultRegion }}
+    region = {{ $profile.defaultRegion }}
     {{- end }}
     {{- if $profile.endpoint }}
     endpoint_url = {{ printf "https://%s" $profile.endpoint }}

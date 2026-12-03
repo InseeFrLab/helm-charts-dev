@@ -483,6 +483,9 @@
               "bookmarks": {
                 "title": "bookmarks",
                 "type": "array",
+                "items": {
+                  "type": "string"
+                },
                 "default": [],
                 "x-onyxia": {
                   "overwriteDefaultWith": "{{bookmarks}}"

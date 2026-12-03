@@ -2023,6 +2023,28 @@ entries:
     version: 2.5.8
   vscode-python-new-s3-config:
   - apiVersion: v2
+    created: "2026-12-03T16:47:36.23979189Z"
+    dependencies:
+    - name: library-chart
+      repository: https://inseefrlab.github.io/helm-charts-interactive-services
+      version: 2.1.6
+    description: The Visual Studio Code IDE with Python, Julia, and a collection of
+      standard data science packages.
+    digest: 96864c8ecb0506a5e02f27a3e3db70593c66ebfb3607d34cf0bb6dc76609b6bb
+    home: https://code.visualstudio.com/
+    icon: https://minio.lab.sspcloud.fr/projet-onyxia/assets/servicesImg/vscode.png
+    keywords:
+    - VSCode
+    - Python
+    name: vscode-python-new-s3-config
+    sources:
+    - https://github.com/InseeFrLab/images-datascience
+    - https://github.com/InseeFrLab/helm-charts-interactive-services
+    type: application
+    urls:
+    - https://github.com/InseeFrLab/helm-charts-dev/releases/download/vscode-python-new-s3-config-0.1.14/vscode-python-new-s3-config-0.1.14.tgz
+    version: 0.1.14
+  - apiVersion: v2
     created: "2026-11-30T14:49:59.156505724Z"
     dependencies:
     - name: library-chart
@@ -2449,4 +2471,4 @@ entries:
     urls:
     - https://github.com/InseeFrLab/helm-charts-dev/releases/download/windmill-0.1.0/windmill-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-30T14:49:59.156770267Z"
+generated: "2026-12-03T16:47:36.239953851Z"

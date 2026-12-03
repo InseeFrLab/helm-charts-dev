@@ -21,6 +21,9 @@ data:
     {{- if $profile.endpoint }}
     endpoint_url = {{ printf "https://%s" $profile.endpoint }}
     {{- end }}
+    {{- if $profile.scopes }}
+    scope = {{ join "," $profile.scopes }}
+    {{- end }}
     {{- if $profile.pathStyleAccess }}
     s3 = 
       addressing_style = path

@@ -480,7 +480,7 @@
                   "isPathRelative": true
                 }
               },
-              "bookmarks": {
+              "scopes": {
                 "title": "bookmarks",
                 "type": "array",
                 "items": {

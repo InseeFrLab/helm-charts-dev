@@ -22,7 +22,7 @@ data:
     endpoint_url = {{ printf "https://%s" $profile.endpoint }}
     {{- end }}
     {{- if $profile.scopes }}
-    scope = {{ join "," $profile.scopes }}
+    scope = [{{ join "," $profile.scopes }}]
     {{- end }}
     {{- if $profile.pathStyleAccess }}
     s3 = 
@@ -72,7 +72,7 @@ stringData:
 {{- else }}
   credentials: | 
     {{- range $name, $profile := .Values.s3.profiles }}
-    [profile {{ $profile.profileName }}]
+    [{{ $profile.profileName }}]
     {{- if $profile.accessKeyId }}
     aws_access_key_id = {{ $profile.accessKeyId }}
     {{- end }}

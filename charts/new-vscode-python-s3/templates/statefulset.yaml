@@ -107,18 +107,8 @@ spec:
         {{- end }}
         {{- if and (.Values.s3).enabled (not (empty .Values.s3.profiles)) }}
         - name: aws
-          projected:
-            sources:
-              - configMap:
-                  name: {{ printf "%s-configmaps3" (include "library-chart.fullname" .) }}
-                  items:
-                    - key: config
-                      path: config
-              - secret:
-                  name: {{ include "library-chart.secretNameS3" . }}
-                  items:
-                    - key: credentials
-                      path: credentials
+          secret:
+            secretName: {{ include "library-chart.secretNameS3" . }}
         {{- end }}
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

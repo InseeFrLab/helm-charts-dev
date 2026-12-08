@@ -74,37 +74,3 @@ stringData:
 {{- end }}
 {{- end }}
 {{- end }}
-
-{{/* Override library-chart.sparkConf.
-      In S3 "profiles" mode Spark reads/writes s3a:// WITHOUT a core-site.xml,
-      driven by the AWS profile files (mounted read-only at ~/.aws):
-        - endpoint : from the profile endpoint_url in ~/.aws/config (the AWS SDK
-                     v2 reads it; Hadoop only overrides the endpoint when
-                     fs.s3a.endpoint is set, which we deliberately leave unset)
-        - region   : from the profile region in ~/.aws/config (we set
-                     fs.s3a.endpoint.region to EMPTY so Hadoop falls back to the
-                     SDK region chain instead of forcing us-east-2)
-        - creds    : from ~/.aws/credentials (auto-updated, no pod restart on
-                     key rotation)
-      Only the minimal Hadoop-specific switches remain in the spark conf:
-        - fs.s3a.endpoint.region (empty) : trigger for the SDK region chain
-        - fs.s3a.path.style.access       : Hadoop concept (not in the AWS
-                                            profile), emitted only when the
-                                            default profile requests path style */}}
-{{- define "library-chart.sparkConf" -}}
-{{- $context := . }}
-{{- range $key, $value := (.Values.spark).config | default dict }}
-{{- printf "%s %s\n" $key (tpl $value $context) }}
-{{- end }}
-{{- range $key, $value := (.Values.spark).userConfig | default dict }}
-{{- printf "%s %s\n" $key (tpl $value $context) }}
-{{- end }}
-{{- if and (.Values.s3).enabled (not (empty .Values.s3.profiles)) }}
-{{- printf "spark.hadoop.fs.s3a.endpoint.region \n" }}
-{{- range .Values.s3.profiles }}
-{{- if and (eq .profileName "default") .pathStyleAccess }}
-{{- printf "spark.hadoop.fs.s3a.path.style.access true\n" }}
-{{- end }}
-{{- end }}
-{{- end }}
-{{- end }}

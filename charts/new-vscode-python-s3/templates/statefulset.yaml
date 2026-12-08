@@ -24,11 +24,8 @@ spec:
         {{- if (.Values.git).enabled }}
         checksum/git: {{ include (print $.Template.BasePath "/secret-git.yaml") . | sha256sum }}
         {{- end }}
-        {{- if  (.Values.s3).enabled }}
+        {{- if and (.Values.s3).enabled (empty .Values.s3.profiles) }}
         checksum/s3: {{ include (print $.Template.BasePath "/secret-s3.yaml") . | sha256sum }}
-        {{- if (not (empty .Values.s3.profiles)) }}
-        checksum/s3: {{ include (print $.Template.BasePath "/configmap-s3.yaml") . | sha256sum }}
-        {{- end }}
         {{- end }}
         {{- if (.Values.vault).enabled }}
         checksum/vault: {{ include (print $.Template.BasePath "/secret-vault.yaml") . | sha256sum }}
@@ -109,12 +106,19 @@ spec:
             secretName: {{ printf "%s-secretopencode" (include "library-chart.fullname" .) }}
         {{- end }}
         {{- if and (.Values.s3).enabled (not (empty .Values.s3.profiles)) }}
-        - name: configmap-s3
-          configMap:
-            name: {{ printf "%s-configmaps3" (include "library-chart.fullname" .) }}
-        - name: secret-s3
-          secret: 
-            secretName: {{ include "library-chart.secretNameS3" . }}
+        - name: aws
+          projected:
+            sources:
+              - configMap:
+                  name: {{ printf "%s-configmaps3" (include "library-chart.fullname" .) }}
+                  items:
+                    - key: config
+                      path: config
+              - secret:
+                  name: {{ include "library-chart.secretNameS3" . }}
+                  items:
+                    - key: credentials
+                      path: credentials
         {{- end }}
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -141,11 +145,6 @@ spec:
               {{- if .Values.discovery.hive }}
               mkdir /dest/hive;
               cp /src/hive/hive-site.xml /dest/hive/hive-site.xml;
-              {{- end }}
-              {{- if and (.Values.s3).enabled (not (empty (.Values.s3).profiles))}} 
-              mkdir /dest/aws;
-              cp /src/aws/bis/credentials /dest/aws/credentials;
-              cp /src/aws/config /dest/aws/config;
               {{- end }}
               {{- if .Values.discovery.metaflow }}
               mkdir /dest/metaflow;
@@ -180,12 +179,6 @@ spec:
             {{- if .Values.discovery.metaflow }}
             - name : secret-metaflow
               mountPath: /src/metaflow
-            {{- end }}
-            {{- if and (.Values.s3).enabled (not (empty (.Values.s3).profiles)) }}
-            - name: secret-s3
-              mountPath: /src/aws/bis
-            - name: configmap-s3
-              mountPath: /src/aws
             {{- end }}
           resources:
             limits:
@@ -252,10 +245,6 @@ spec:
             {{- if and (.Values.s3).enabled (empty .Values.s3.profiles)}}
             - secretRef:
                 name: {{ include "library-chart.secretNameS3" . }}
-            {{- end }}
-            {{- if and (.Values.s3).enabled (not (empty .Values.s3.profiles)) }}
-            - configMapRef:
-                name: {{ printf "%s-configmaps3" (include "library-chart.fullname" .) }}
             {{- end }}
             {{- if (.Values.vault).enabled }}
             - secretRef:
@@ -338,9 +327,9 @@ spec:
               subPath: cacerts
             {{- end }}
             {{- if and (.Values.s3).enabled (not (empty .Values.s3.profiles))}}
-            - name: config-files
+            - name: aws
               mountPath: /home/{{ .Values.environment.user }}/.aws
-              subPath: aws
+              readOnly: true
             {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:

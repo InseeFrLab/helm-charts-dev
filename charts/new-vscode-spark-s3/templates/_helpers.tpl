@@ -8,6 +8,30 @@
 {{- end }}
 {{- end }}
 
+{{/* Override of the library-chart sparkConf routine.
+      Identical to the library version, plus: in "profiles" mode (s3.profiles not empty)
+      the S3 credentials secret must also be mounted inside the Spark driver and
+      executor pods, and S3A must read the credentials from the mounted AWS profile
+      files (read-only) instead of AWS_* environment variables.
+      The secret name is resolved dynamically via library-chart.secretNameS3, so the
+      generated spark.kubernetes.{driver,executor}.secrets.<name> keys always point
+      to the secret actually created by this chart (or the one set in s3.secretName). */}}
+{{- define "library-chart.sparkConf" -}}
+{{- $context := . }}
+{{- if and ($context.Values.s3).enabled (not (empty $context.Values.s3.profiles)) }}
+{{- $s3SecretName := include "library-chart.secretNameS3" $context }}
+{{- printf "spark.kubernetes.driver.secrets.%s /.aws\n" $s3SecretName }}
+{{- printf "spark.kubernetes.executor.secrets.%s /.aws\n" $s3SecretName }}
+{{- printf "spark.hadoop.fs.s3a.aws.credentials.provider org.apache.hadoop.fs.s3a.auth.ProfileAWSCredentialsProvider\n" }}
+{{- end }}
+{{- range $key, $value := (.Values.spark).config | default dict }}
+{{- printf "%s %s\n" $key (tpl $value $context) }}
+{{- end }}
+{{- range $key, $value := (.Values.spark).userConfig | default dict }}
+{{- printf "%s %s\n" $key (tpl $value $context) }}
+{{- end }}
+{{- end }}
+
 {{/* Template to generate a secret for S3.
       In "profiles" mode the secret holds two files, mounted read-only:
         - config      -> ~/.aws/config

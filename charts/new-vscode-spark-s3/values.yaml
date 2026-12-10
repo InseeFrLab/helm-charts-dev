@@ -73,6 +73,10 @@ s3:
   # s3.profiles is used to configure the ~/.aws/config and ~/.aws/credentials files,
   # mounted read-only (auto-updated on upgrade, no pod restart). Leave it empty and
   # complete the fields below to inject the corresponding environment variables instead.
+  # When profiles are set, spark-defaults.conf also mounts this secret (dynamically
+  # named, see s3.secretName) at /.aws in the Spark driver and executor pods, and sets
+  # spark.hadoop.fs.s3a.aws.credentials.provider to
+  # org.apache.hadoop.fs.s3a.auth.ProfileAWSCredentialsProvider.
   profiles: []
   #  - profileName: ""
   #    defaultRegion: ""

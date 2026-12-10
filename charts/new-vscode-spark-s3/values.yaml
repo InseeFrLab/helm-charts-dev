@@ -77,6 +77,14 @@ s3:
   # named, see s3.secretName) at /.aws in the Spark driver and executor pods, and sets
   # spark.hadoop.fs.s3a.aws.credentials.provider to
   # org.apache.hadoop.fs.s3a.auth.ProfileAWSCredentialsProvider.
+  # For every scope (s3://bucket[/key/]) declared by a non-default profile, a
+  # spark.hadoop.fs.s3a.bucket.<bucket>.auth.profile.name <profileName> entry is
+  # automatically added to spark-defaults.conf so that S3A uses the profile bound
+  # to each bucket. The "default" profile is the exception: it is the fallback
+  # profile (AWS_PROFILE=default), so no entry is generated for its scopes and
+  # buckets it covers keep using it. When a bucket appears in several non-default
+  # profiles' scopes, the first profile declaring it wins; an explicit
+  # spark.config/userConfig entry still takes precedence over the generated one.
   profiles: []
   #  - profileName: ""
   #    defaultRegion: ""

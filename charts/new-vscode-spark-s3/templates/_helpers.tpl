@@ -15,7 +15,15 @@
       files (read-only) instead of AWS_* environment variables.
       The secret name is resolved dynamically via library-chart.secretNameS3, so the
       generated spark.kubernetes.{driver,executor}.secrets.<name> keys always point
-      to the secret actually created by this chart (or the one set in s3.secretName). */}}
+      to the secret actually created by this chart (or the one set in s3.secretName).
+      Additionally, every scope (s3://bucket[/key/]) declared by a non-default
+      profile is mapped to that profile through S3A per-bucket configuration
+      stamping (spark.hadoop.fs.s3a.bucket.<bucket>.auth.profile.name), so S3A
+      picks the AWS profile bound to each bucket. The "default" profile is the
+      exception: it needs no explicit entry since it is already the fallback
+      profile (AWS_PROFILE=default is set in the StatefulSet, and "default" is
+      the AWS SDK implicit profile). Entries are rendered before spark.config and
+      spark.userConfig, hence an explicit user entry always wins. */}}
 {{- define "library-chart.sparkConf" -}}
 {{- $context := . }}
 {{- if and ($context.Values.s3).enabled (not (empty $context.Values.s3.profiles)) }}
@@ -23,6 +31,25 @@
 {{- printf "spark.kubernetes.driver.secrets.%s /home/onyxia/.aws\n" $s3SecretName }}
 {{- printf "spark.kubernetes.executor.secrets.%s /home/onyxia/.aws\n" $s3SecretName }}
 {{- printf "spark.hadoop.fs.s3a.aws.credentials.provider org.apache.hadoop.fs.s3a.auth.ProfileAWSCredentialsProvider\n" }}
+{{- /* Map each profile scope to its profile. The bucket name is extracted from the
+      scope (the optional key prefix is ignored, S3A stamping being bucket-level
+      only). The "default" profile is skipped: it is the fallback profile
+      (AWS_PROFILE=default), so its buckets need no explicit entry, and skipping
+      it prevents its broad scope list from shadowing dedicated profiles. When
+      the same bucket is declared by several non-default profiles, the first one
+      wins (scopes are processed in profiles order). */}}
+{{- $mappedBuckets := dict }}
+{{- range $profile := $context.Values.s3.profiles }}
+{{- if and $profile.profileName (ne $profile.profileName "default") }}
+{{- range $scope := $profile.scopes | default list }}
+{{- $bucket := regexReplaceAll "/.*$" (regexReplaceAll "^s3a?://" $scope "") "" }}
+{{- if and $bucket (not (hasKey $mappedBuckets $bucket)) }}
+{{- $_ := set $mappedBuckets $bucket true }}
+{{- printf "spark.hadoop.fs.s3a.bucket.%s.auth.profile.name %s\n" $bucket $profile.profileName }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
 {{- end }}
 {{- range $key, $value := (.Values.spark).config | default dict }}
 {{- printf "%s %s\n" $key (tpl $value $context) }}

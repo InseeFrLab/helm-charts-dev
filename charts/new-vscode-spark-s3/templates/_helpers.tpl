@@ -20,8 +20,8 @@
 {{- $context := . }}
 {{- if and ($context.Values.s3).enabled (not (empty $context.Values.s3.profiles)) }}
 {{- $s3SecretName := include "library-chart.secretNameS3" $context }}
-{{- printf "spark.kubernetes.driver.secrets.%s /.aws\n" $s3SecretName }}
-{{- printf "spark.kubernetes.executor.secrets.%s /.aws\n" $s3SecretName }}
+{{- printf "spark.kubernetes.driver.secrets.%s /home/onyxia/.aws\n" $s3SecretName }}
+{{- printf "spark.kubernetes.executor.secrets.%s /home/onyxia/.aws\n" $s3SecretName }}
 {{- printf "spark.hadoop.fs.s3a.aws.credentials.provider org.apache.hadoop.fs.s3a.auth.ProfileAWSCredentialsProvider\n" }}
 {{- end }}
 {{- range $key, $value := (.Values.spark).config | default dict }}

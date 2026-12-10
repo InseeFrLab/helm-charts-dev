@@ -2443,6 +2443,30 @@ entries:
     version: 2.4.3
   vscode-spark-new-s3-config:
   - apiVersion: v2
+    created: "2026-12-10T11:31:00.609543564Z"
+    dependencies:
+    - name: library-chart
+      repository: https://inseefrlab.github.io/helm-charts-interactive-services
+      version: 2.1.12
+    description: The Visual Studio Code IDE with PySpark, an interface to use Apache
+      Spark from Python (new S3 profiles support).
+    digest: 52e9e296b0cf62b9a3a05c08a8152505d8c3f9274bee17233143f3646e1faa5d
+    home: https://code.visualstudio.com/
+    icon: https://minio.lab.sspcloud.fr/projet-onyxia/assets/servicesImg/vscode.png
+    keywords:
+    - VSCode
+    - Python
+    - Spark
+    - VTL
+    name: vscode-spark-new-s3-config
+    sources:
+    - https://github.com/InseeFrLab/images-datascience
+    - https://github.com/InseeFrLab/helm-charts-interactive-services
+    type: application
+    urls:
+    - https://github.com/InseeFrLab/helm-charts-dev/releases/download/vscode-spark-new-s3-config-0.4.0/vscode-spark-new-s3-config-0.4.0.tgz
+    version: 0.4.0
+  - apiVersion: v2
     created: "2026-12-10T11:04:31.558674307Z"
     dependencies:
     - name: library-chart
@@ -2658,4 +2682,4 @@ entries:
     urls:
     - https://github.com/InseeFrLab/helm-charts-dev/releases/download/windmill-0.1.0/windmill-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-10T11:04:31.558814583Z"
+generated: "2026-12-10T11:31:00.609798684Z"

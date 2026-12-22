@@ -1106,6 +1106,27 @@ entries:
     version: 8.25.0
   rstudio:
   - apiVersion: v2
+    created: "2026-12-22T09:58:17.365217694Z"
+    dependencies:
+    - name: library-chart
+      repository: https://inseefrlab.github.io/helm-charts-interactive-services
+      version: 2.1.12
+    description: The RStudio IDE with a collection of standard data science packages.
+    digest: 18051b1fbd7e5f4fc5497b4f9571e54ab7819c4b0b077bba8e217c5c7ac83693
+    home: https://www.rstudio.com/
+    icon: https://minio.lab.sspcloud.fr/projet-onyxia/assets/servicesImg/rstudio.png
+    keywords:
+    - RStudio
+    - R
+    name: rstudio
+    sources:
+    - https://github.com/InseeFrLab/images-datascience
+    - https://github.com/InseeFrLab/helm-charts-interactive-services
+    type: application
+    urls:
+    - https://github.com/InseeFrLab/helm-charts-dev/releases/download/rstudio-2.6.1/rstudio-2.6.1.tgz
+    version: 2.6.1
+  - apiVersion: v2
     created: "2026-06-30T07:37:47.701029634Z"
     dependencies:
     - name: library-chart
@@ -2682,4 +2703,4 @@ entries:
     urls:
     - https://github.com/InseeFrLab/helm-charts-dev/releases/download/windmill-0.1.0/windmill-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-10T11:31:00.609798684Z"
+generated: "2026-12-22T09:58:17.365401275Z"
